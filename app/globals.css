@@ -1,26 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #0a0e14;
+  --panel: #0d1117;
+  --edge: #21262d;
+  --edge-dark: #30363d;
+  --primary: #ffffff;
+  --dim: #8b949e;
+  --accent: #388bfd;
+  --accent-hi: #58a6ff;
+  --ok: #3fb950;
+  --warn: #d29922;
+  --err: #f85149;
 }
 
+.light {
+  --bg: #f6f8fa;
+  --panel: #ffffff;
+  --edge: #d0d7de;
+  --edge-dark: #b7bfc8;
+  --primary: #24292f;
+  --dim: #57606a;
+  --accent: #0969da;
+  --accent-hi: #218bff;
+}
+
+@custom-variant light (&:where(.light, .light *));
+
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-edge: var(--edge);
+  --color-edge-dark: var(--edge-dark);
+  --color-primary: var(--primary);
+  --color-dim: var(--dim);
+  --color-accent: var(--accent);
+  --color-accent-hi: var(--accent-hi);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  --font-sans: var(--font-roboto);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--primary);
 }

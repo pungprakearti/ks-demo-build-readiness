@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ai
+CLAUDE.md
+AGENTS.md
+.mitey
+BUILD_INSTRUCTIONS.md

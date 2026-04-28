@@ -1,65 +1,132 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState, useEffect } from "react";
+import Dashboard from "@/components/Dashboard";
+import MobileDashboard from "@/components/MobileDashboard";
+import { BUILDS } from "@/types";
+import type { MachineStats, Part, Tool, Build, AiCheckResponse } from "@/types";
+import { getSimulated, getMachineStatus } from "@/lib/thresholds";
+
+const defaultStats: MachineStats = {
+  cpu: 0,
+  mem: 0,
+  disk: 0,
+  temp: 0,
+  freq: 0,
+  machineName: "...",
+  status: "ok",
+};
+
+const Page = () => {
+  const [stats, setStats] = useState<MachineStats>(defaultStats);
+  const [stress, setStress] = useState(0);
+  const [selected, setSelected] = useState<Build | null>(null);
+  const [parts, setParts] = useState<Part[]>([]);
+  const [tools, setTools] = useState<Tool[]>([]);
+  const [checking, setChecking] = useState(false);
+  const [verdict, setVerdict] = useState<AiCheckResponse | null>(null);
+  const [highlightPartIds, setHighlightPartIds] = useState<number[]>([]);
+  const [highlightToolIds, setHighlightToolIds] = useState<number[]>([]);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      const res = await fetch("/api/machine");
+      const data = await res.json();
+      setStats(data);
+    };
+    fetchStats();
+    const interval = setInterval(fetchStats, 2000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/parts")
+      .then((r) => r.json())
+      .then(setParts);
+    fetch("/api/tools")
+      .then((r) => r.json())
+      .then(setTools);
+  }, []);
+
+  const handleSelect = (build: Build) => {
+    setSelected(build);
+    setVerdict(null);
+    setHighlightPartIds([]);
+    setHighlightToolIds([]);
+  };
+
+  const handleRunCheck = async () => {
+    if (!selected) return;
+    setChecking(true);
+    setVerdict(null);
+
+    const simulated = getSimulated(stats, stress);
+    const simStatus = getMachineStatus(simulated.cpu, simulated.mem, simulated.temp);
+
+    const neededParts = selected.partIds.map((id) => {
+      const part = parts.find((p) => p.id === id)!;
+      return { id, name: part.name, req: part.min_required, stock: part.stock };
+    });
+
+    const neededTools = selected.toolIds.map((id) => {
+      const tool = tools.find((t) => t.id === id)!;
+      return { id, name: tool.name, avail: tool.is_available };
+    });
+
+    const res = await fetch("/api/ai-check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        buildId: selected.id,
+        buildName: selected.name,
+        neededParts,
+        neededTools,
+        machineStats: {
+          ...simulated,
+          freq: stats.freq,
+          machineName: stats.machineName,
+          status: simStatus,
+        },
+      }),
+    });
+
+    const data: AiCheckResponse = await res.json();
+    setVerdict(data);
+    setHighlightPartIds(selected.partIds);
+    setHighlightToolIds(selected.toolIds);
+    setChecking(false);
+  };
+
+  const qrUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+
+  const props = {
+    stats,
+    stress,
+    qrUrl,
+    onStressUp: () => setStress((s) => Math.min(s + 1, 12)),
+    onStressDown: () => setStress((s) => Math.max(s - 1, 0)),
+    builds: BUILDS,
+    selected,
+    onSelect: handleSelect,
+    onRunCheck: handleRunCheck,
+    checking,
+    parts,
+    tools,
+    highlightPartIds,
+    highlightToolIds,
+    verdict,
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <div className="hidden md:block">
+        <Dashboard {...props} />
+      </div>
+      <div className="md:hidden">
+        <MobileDashboard {...props} />
+      </div>
+    </>
   );
-}
+};
+
+export default Page;
