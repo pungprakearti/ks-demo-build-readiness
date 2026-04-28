@@ -5,7 +5,7 @@ import Dashboard from "@/components/Dashboard";
 import MobileDashboard from "@/components/MobileDashboard";
 import { BUILDS } from "@/types";
 import type { MachineStats, Part, Tool, Build, AiCheckResponse } from "@/types";
-import { getSimulated, getMachineStatus } from "@/lib/thresholds";
+import { getSimulated, getMachineStatus, calculateBuildQuantity } from "@/lib/thresholds";
 
 const defaultStats: MachineStats = {
   cpu: 0,
@@ -25,8 +25,10 @@ const Page = () => {
   const [tools, setTools] = useState<Tool[]>([]);
   const [checking, setChecking] = useState(false);
   const [verdict, setVerdict] = useState<AiCheckResponse | null>(null);
-  const [highlightPartIds, setHighlightPartIds] = useState<number[]>([]);
-  const [highlightToolIds, setHighlightToolIds] = useState<number[]>([]);
+  const [neededPartIds, setNeededPartIds] = useState<number[]>([]);
+  const [blockedPartIds, setBlockedPartIds] = useState<number[]>([]);
+  const [neededToolIds, setNeededToolIds] = useState<number[]>([]);
+  const [blockedToolIds, setBlockedToolIds] = useState<number[]>([]);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -51,8 +53,10 @@ const Page = () => {
   const handleSelect = (build: Build) => {
     setSelected(build);
     setVerdict(null);
-    setHighlightPartIds([]);
-    setHighlightToolIds([]);
+    setNeededPartIds([]);
+    setBlockedPartIds([]);
+    setNeededToolIds([]);
+    setBlockedToolIds([]);
   };
 
   const handleRunCheck = async () => {
@@ -62,6 +66,7 @@ const Page = () => {
 
     const simulated = getSimulated(stats, stress);
     const simStatus = getMachineStatus(simulated.cpu, simulated.mem, simulated.temp);
+    const calculatedQuantity = calculateBuildQuantity(selected, parts, tools);
 
     const neededParts = selected.partIds.map((id) => {
       const part = parts.find((p) => p.id === id)!;
@@ -81,6 +86,7 @@ const Page = () => {
         buildName: selected.name,
         neededParts,
         neededTools,
+        calculatedQuantity,
         machineStats: {
           ...simulated,
           freq: stats.freq,
@@ -92,8 +98,10 @@ const Page = () => {
 
     const data: AiCheckResponse = await res.json();
     setVerdict(data);
-    setHighlightPartIds(selected.partIds);
-    setHighlightToolIds(selected.toolIds);
+    setNeededPartIds(data.neededPartIds);
+    setBlockedPartIds(data.blockedPartIds);
+    setNeededToolIds(data.neededToolIds);
+    setBlockedToolIds(data.blockedToolIds);
     setChecking(false);
   };
 
@@ -112,8 +120,10 @@ const Page = () => {
     checking,
     parts,
     tools,
-    highlightPartIds,
-    highlightToolIds,
+    neededPartIds,
+    blockedPartIds,
+    neededToolIds,
+    blockedToolIds,
     verdict,
   };
 

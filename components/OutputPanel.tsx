@@ -7,8 +7,8 @@ interface OutputPanelProps {
 
 const verdictStyles = {
   go: "border-ok text-ok",
-  "no-go": "border-warn text-warn",
-  blocked: "border-err text-err",
+  partial: "border-warn text-warn",
+  "no-go": "border-err text-err",
 };
 
 const OutputPanel = ({ verdict, checking }: OutputPanelProps) => (
@@ -41,9 +41,14 @@ const OutputPanel = ({ verdict, checking }: OutputPanelProps) => (
         <div
           className={`border rounded p-3 flex flex-col gap-1 ${verdictStyles[verdict.verdict]}`}
         >
-          <span className="text-xs font-bold uppercase tracking-wide">
-            {verdict.verdict}
-          </span>
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wide">
+              {verdict.verdict}
+            </span>
+            <span className="text-xs font-bold tabular-nums">
+              {verdict.quantity} unit{verdict.quantity !== 1 ? "s" : ""} buildable
+            </span>
+          </div>
           <span className="text-sm font-semibold text-primary">
             {verdict.title}
           </span>

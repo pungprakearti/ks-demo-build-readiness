@@ -3,15 +3,19 @@ import type { Part, Tool } from "@/types";
 interface InventoryPanelProps {
   parts: Part[];
   tools: Tool[];
-  highlightPartIds: number[];
-  highlightToolIds: number[];
+  neededPartIds: number[];
+  blockedPartIds: number[];
+  neededToolIds: number[];
+  blockedToolIds: number[];
 }
 
 const InventoryPanel = ({
   parts,
   tools,
-  highlightPartIds,
-  highlightToolIds,
+  neededPartIds,
+  blockedPartIds,
+  neededToolIds,
+  blockedToolIds,
 }: InventoryPanelProps) => (
   <div className="flex flex-col p-4 gap-6">
     <div>
@@ -20,18 +24,18 @@ const InventoryPanel = ({
       </span>
       <div className="mt-2 flex flex-col gap-1">
         {parts.map((part) => {
-          const highlighted = highlightPartIds.includes(part.id);
-          const sufficient = part.stock >= part.min_required;
+          const needed = neededPartIds.includes(part.id);
+          const blocked = blockedPartIds.includes(part.id);
           return (
             <div
               key={part.id}
               className={`flex justify-between items-center px-3 py-1.5 rounded text-xs font-mono border
                 ${
-                  highlighted
-                    ? sufficient
+                  blocked
+                    ? "bg-err/10 light:bg-err/25 text-err border-err/30 light:border-err/50"
+                    : needed
                       ? "bg-ok/10 light:bg-ok/25 text-ok light:text-green-700 border-ok/30 light:border-ok/50"
-                      : "bg-err/10 light:bg-err/25 text-err border-err/30 light:border-err/50"
-                    : "text-dim border-edge"
+                      : "text-dim border-edge"
                 }`}
             >
               <span>{part.name}</span>
@@ -48,17 +52,18 @@ const InventoryPanel = ({
       </span>
       <div className="mt-2 flex flex-col gap-1">
         {tools.map((tool) => {
-          const highlighted = highlightToolIds.includes(tool.id);
+          const needed = neededToolIds.includes(tool.id);
+          const blocked = blockedToolIds.includes(tool.id);
           return (
             <div
               key={tool.id}
               className={`flex justify-between items-center px-3 py-1.5 rounded text-xs font-mono border
                 ${
-                  highlighted
-                    ? tool.is_available
+                  blocked
+                    ? "bg-err/10 light:bg-err/25 text-err border-err/30 light:border-err/50"
+                    : needed
                       ? "bg-ok/10 light:bg-ok/25 text-ok light:text-green-700 border-ok/30 light:border-ok/50"
-                      : "bg-err/10 light:bg-err/25 text-err border-err/30 light:border-err/50"
-                    : "text-dim border-edge"
+                      : "text-dim border-edge"
                 }`}
             >
               <span>{tool.name}</span>
