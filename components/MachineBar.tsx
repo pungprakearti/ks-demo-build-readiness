@@ -35,7 +35,7 @@ const MachineBar = ({
       <div className="flex flex-col border-b border-edge bg-panel text-xs font-mono px-4 py-2 gap-1">
         <div className="flex items-center">
           <span className="text-accent font-semibold">{stats.machineName}</span>
-          <span className={`ml-3 px-2 py-0.5 rounded-full text-xs font-semibold ${statusColors[simStatus]}`}>
+          <span className={`ml-3 px-2 py-0.5 rounded-full text-xs font-semibold text-center whitespace-nowrap shrink-0 ${statusColors[simStatus]}`}>
             {STATUS_LABELS[simStatus]}
           </span>
           <div className="flex items-center gap-1 ml-auto">
