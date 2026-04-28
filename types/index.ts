@@ -64,11 +64,17 @@ export interface AiCheckRequest {
   neededParts: { id: number; name: string; req: number; stock: number }[];
   neededTools: { id: number; name: string; avail: boolean }[];
   machineStats: MachineStats;
+  calculatedQuantity: number;
 }
 
 export interface AiCheckResponse {
-  verdict: "go" | "no-go" | "blocked";
+  verdict: "go" | "partial" | "no-go";
+  quantity: number;
   title: string;
   body: string;
-  promptSent: string; // the anonymized prompt — shown in debug panel
+  promptSent: string;
+  neededPartIds: number[];
+  blockedPartIds: number[];
+  neededToolIds: number[];
+  blockedToolIds: number[];
 }

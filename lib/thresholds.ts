@@ -1,4 +1,23 @@
-import type { MachineStats } from "@/types";
+import type { MachineStats, Build, Part, Tool } from "@/types";
+
+export const calculateBuildQuantity = (
+  build: Build,
+  parts: Part[],
+  tools: Tool[],
+): number => {
+  const toolsOk = build.toolIds.every(
+    (id) => tools.find((t) => t.id === id)?.is_available ?? false,
+  );
+  if (!toolsOk) return 0;
+
+  const quantities = build.partIds.map((id) => {
+    const part = parts.find((p) => p.id === id);
+    if (!part) return 0;
+    return Math.floor(part.stock / part.min_required);
+  });
+
+  return quantities.length ? Math.min(...quantities) : 0;
+};
 
 export const getSimulated = (stats: MachineStats, stress: number) => ({
   cpu: Math.min(stats.cpu + stress * 5, 100),

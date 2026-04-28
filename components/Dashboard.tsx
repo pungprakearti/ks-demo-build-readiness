@@ -19,8 +19,10 @@ interface DashboardProps {
   checking: boolean;
   parts: Part[];
   tools: Tool[];
-  highlightPartIds: number[];
-  highlightToolIds: number[];
+  neededPartIds: number[];
+  blockedPartIds: number[];
+  neededToolIds: number[];
+  blockedToolIds: number[];
   verdict: AiCheckResponse | null;
   qrUrl: string;
 }
@@ -37,8 +39,10 @@ const Dashboard = ({
   checking,
   parts,
   tools,
-  highlightPartIds,
-  highlightToolIds,
+  neededPartIds,
+  blockedPartIds,
+  neededToolIds,
+  blockedToolIds,
   verdict,
   qrUrl,
 }: DashboardProps) => (
@@ -73,8 +77,10 @@ const Dashboard = ({
         <InventoryPanel
           parts={parts}
           tools={tools}
-          highlightPartIds={highlightPartIds}
-          highlightToolIds={highlightToolIds}
+          neededPartIds={neededPartIds}
+          blockedPartIds={blockedPartIds}
+          neededToolIds={neededToolIds}
+          blockedToolIds={blockedToolIds}
         />
       </div>
 
