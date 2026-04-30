@@ -2,6 +2,8 @@
 
 An IIoT-style work order validation dashboard for oscilloscope assembly. Checks live machine health, parts inventory, and tool availability, then runs an AI verdict via Groq to determine whether a build job can proceed.
 
+**[Try it live: https://ks-demo-build-readiness.vercel.app/](https://ks-demo-build-readiness.vercel.app/)**
+
 ## Features
 
 - **Live machine stats** — CPU, memory, disk, temperature, and clock frequency polled every 2 seconds via `systeminformation`
